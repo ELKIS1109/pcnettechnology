@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descargas | PC Net Technology</title>
+<meta name="description" content="Portal de recursos digitales de PC Net Technology: software, juegos, recursos educativos, herramientas y más.">
+<link rel="icon" type="image/png" href="images/logo-pcnet.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .dl-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 980px){ .dl-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 640px){ .dl-grid{ grid-template-columns: 1fr; } }
+  .dl-card{
+    background: var(--panel); border:1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; backdrop-filter: blur(10px); display:flex; flex-direction:column;
+    transition: transform .3s var(--ease), border-color .3s var(--ease);
+  }
+  .dl-card:hover{ transform: translateY(-5px); border-color: var(--line-strong); }
+  .dl-icon{
+    width:52px; height:52px; border-radius:12px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+    background: linear-gradient(135deg, rgba(255,59,59,.16), rgba(0,224,255,.12));
+    border:1px solid var(--line-strong);
+  }
+  .dl-thumb{
+    height:150px; border-radius: var(--radius-sm); margin-bottom:16px;
+    overflow:hidden; position:relative;
+    background: linear-gradient(135deg, rgba(255,59,59,.16), rgba(0,224,255,.12));
+    display:flex; align-items:center; justify-content:center; font-size:2.2rem;
+    border:1px solid var(--line-strong);
+  }
+  .dl-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .dl-card h3{ font-size:1.05rem; margin-bottom:8px; }
+  .dl-card p{ color: var(--dim); font-size:.9rem; margin-bottom:16px; flex:1; }
+  .dl-meta{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .dl-tag{
+    font-family: var(--font-ui); font-size:.75rem; font-weight:600; letter-spacing:.03em;
+    padding: 5px 10px; border-radius:999px; background: rgba(120,170,255,.08);
+    border: 1px solid var(--line-strong); color: var(--dim);
+  }
+  .cat-nav{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:40px; }
+</style>
+</head>
+<body>
+
+<div class="bg-fx"></div>
+<div class="bg-particles"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <img src="images/logo-pcnet.png" alt="">
+      PC NET
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html"><span class="nav-icon">🏠</span>Inicio</a></li>
+      <li><a href="streaming.html"><span class="nav-icon">▶</span>Streaming</a></li>
+      <li><a href="descargas.html" class="active"><span class="nav-icon">↓</span>Descargas</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="container">
+    <p class="eyebrow reveal">Portal de recursos</p>
+    <h1 class="reveal">Descargas</h1>
+    <p class="reveal">Software, juegos, recursos educativos, herramientas y archivos organizados por categoría.</p>
+  </div>
+</header>
+
+<main>
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="cat-nav reveal">
+        <button class="filter-btn active" data-cat="Todos">Todos</button>
+        <button class="filter-btn" data-cat="Software">💻 Software</button>
+        <button class="filter-btn" data-cat="Juegos">🎮 Juegos</button>
+        <button class="filter-btn" data-cat="Recursos Educativos">📚 Recursos Educativos</button>
+        <button class="filter-btn" data-cat="Herramientas">🛠️ Herramientas</button>
+        <button class="filter-btn" data-cat="Otros Archivos">📦 Otros Archivos</button>
+      </div>
+      <div class="dl-grid" id="dlGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="card reveal" style="max-width:760px;margin:0 auto;text-align:center;">
+        <p style="color:var(--dim);font-size:.9rem;">
+          Los enlaces de descarga pueden apuntar a archivos propios, Google Drive, OneDrive o tu propio servidor.
+          No se publica ni se permite contenido pirateado, cracks ni activadores ilegales.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h3>PC NET TECHNOLOGY</h3>
+        <p>Tecnología • Educación • Gaming • Streaming</p>
+        <div class="footer-logos">
+          <img src="images/logo-los-santos.png" alt="Los Santos Gamer Team">
+          <img src="images/logo-pcnet.png" alt="PC Net Technology">
+          <img src="images/logo-patriots.png" alt="Patriots Team">
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Navegación</h4>
+        <a href="index.html">Inicio</a>
+        <a href="streaming.html">Streaming</a>
+        <a href="descargas.html">Descargas</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+      <div class="footer-admin">
+        <h4>Gestión</h4>
+        <a href="admin.html">Panel administrativo</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 PC Net Technology</span>
+      <span>Hecho para la comunidad gamer y tecnológica</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  function renderDownloads(cat){
+    const grid = document.getElementById('dlGrid');
+    const items = PCNetStore.getDownloads();
+    const filtered = cat === 'Todos' ? items : items.filter(d => d.category === cat);
+    grid.innerHTML = '';
+    if(!filtered.length){
+      grid.innerHTML = '<div class="empty-state">No hay archivos en esta categoría todavía.<br>Agrega uno desde el panel administrativo.</div>';
+      return;
+    }
+    filtered.forEach((d, i) => {
+      const card = document.createElement('div');
+      card.className = 'dl-card reveal';
+      card.style.transitionDelay = (i % 6) * 0.05 + 's';
+      card.innerHTML = `
+        <div class="dl-thumb">
+          ${d.image ? `<img src="${pcnetEscape(d.image)}" alt="${pcnetEscape(d.name)}">` : (d.icon || '📦')}
+        </div>
+        <h3>${pcnetEscape(d.name)}</h3>
+        <p>${pcnetEscape(d.description)}</p>
+        <div class="dl-meta">
+          <span class="dl-tag">v${pcnetEscape(d.version)}</span>
+          <span class="dl-tag">${pcnetEscape(d.size)}</span>
+          <span class="dl-tag">${pcnetEscape(d.category)}</span>
+        </div>
+        <a href="${pcnetEscape(d.url || '#')}" target="_blank" rel="noopener" class="btn btn-signal btn-block btn-sm">↓ Descargar</a>
+      `;
+      grid.appendChild(card);
+    });
+    initScrollReveal();
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDownloads(btn.dataset.cat);
+    });
+  });
+
+  renderDownloads('Todos');
+</script>
+</body>
+</html>
