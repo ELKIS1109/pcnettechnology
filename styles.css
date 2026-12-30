@@ -108,9 +108,6 @@ input, select, textarea { width: 100%; background: var(--card); border: 1px soli
 footer { border-top: 1px solid var(--line); padding: 2.5rem 0; text-align: center; }
 .footer-inner { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
 .footer-inner img { width: 130px; height: auto; }
-.admin-link { color: var(--muted); font-size: .78rem; text-decoration: none; opacity: .65; }
-.admin-link:hover { opacity: 1; color: var(--cyan); }
-
 /* Modales y administración */
 .modal { margin: auto; width: min(720px, 100% - 1.5rem); max-height: 90vh; overflow: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 20px; padding: 1.5rem; }
 .modal::backdrop { background: rgba(2, 6, 14, .8); backdrop-filter: blur(4px); }
@@ -118,13 +115,25 @@ footer { border-top: 1px solid var(--line); padding: 2.5rem 0; text-align: cente
 .modal .body-text { white-space: pre-line; color: #cbd5e1; margin-top: 1rem; }
 .modal .meta { justify-content: flex-start; margin-bottom: .6rem; }
 .close { float: right; background: var(--alt); border: 1px solid var(--line); color: var(--text); border-radius: 10px; width: 2.2rem; height: 2.2rem; cursor: pointer; margin: 0 0 .75rem .75rem; }
-.admin { width: min(1000px, 100% - 1.5rem); }
-.admin > .note { margin: .5rem 0 1rem; }
-.admin > .status { margin-top: .75rem; }
+.modal .video { display: block; clear: both; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; margin-bottom: 1rem; }
+
+/* Administrador (admin.html) */
+[hidden] { display: none !important; }
+.admin-page { padding: 1.5rem 0 3rem; }
+.admin-head { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem; }
+.admin-head img { width: 110px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; }
+#login { display: grid; gap: .75rem; max-width: 520px; margin-inline: auto; }
+#login label, #adminForm label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
+#login ol { padding: .75rem 0 0 1.25rem; font-size: .9rem; color: var(--muted); }
+#login .note { margin: 0; }
+.publish { margin-bottom: 1.25rem; }
+.publish > p:first-child { margin-bottom: .75rem; }
+.publish .status:not(:empty) { margin: .75rem 0 0; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .admin-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.5rem; margin-top: 1rem; align-items: start; }
 #adminForm { display: grid; gap: .65rem; }
-#adminForm label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
-#adminForm img { max-height: 140px; width: auto; justify-self: start; margin: 0; }
+#adminForm img { max-height: 140px; width: auto; justify-self: start; }
 .admin-list { display: grid; gap: .5rem; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 12px; padding: .55rem .75rem; font-size: .88rem; }
 .row > span { min-width: 0; }

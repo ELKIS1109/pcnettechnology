@@ -2,10 +2,7 @@
 
 /* ===== Configuración ===== */
 const TWITCH_CHANNEL = 'kratos07m';
-const DRAFT_KEY = 'pcnet.borrador';
 const COUNT_KEY = 'pcnet.descargas';
-const NEWS_CATS = ['Hardware', 'Software', 'Gaming', 'Tutoriales'];
-const DL_CATS = ['Utilidades', 'Drivers', 'Guías/PDF', 'Software recomendado'];
 
 // Copia de respaldo: solo se usa si data.json no se puede leer (p. ej. al abrir index.html con doble clic).
 const SEED = {
@@ -118,46 +115,12 @@ const SEED = {
   ]
 };
 
-/* ===== Estado y utilidades ===== */
+/* ===== Estado ===== */
 let data = { updatedAt: '', contacto: {}, noticias: [], productos: [], descargas: [] };
-let published = data;
-const ui = { newsCat: 'Todas', newsQuery: '', dlCat: 'Todas', dlQuery: '', tab: 'noticias', editing: null, image: '' };
+const ui = { newsCat: 'Todas', newsQuery: '', dlCat: 'Todas', dlQuery: '' };
 
-const $ = (sel) => document.querySelector(sel);
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const norm = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const byDate = (list) => [...list].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-
-// Solo se permiten enlaces web, rutas relativas e imágenes en Base64.
-function safeUrl(url) {
-  const u = String(url ?? '').trim();
-  if (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
-  return /^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//') ? '' : u;
-}
-
-function formatDate(iso) {
-  const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? String(iso ?? '') : d.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function readStore(key) {
-  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
-}
-
-function isValidData(d) {
-  return !!d && ['noticias', 'productos', 'descargas'].every((k) => Array.isArray(d[k]) && d[k].every((x) => x && typeof x === 'object'));
-}
-
-function normalizeData(d) {
-  const withId = (list) => list.map((x) => ({ ...x, id: x.id || uid() }));
-  return {
-    updatedAt: d.updatedAt || '',
-    contacto: { whatsapp: '', email: '', ...d.contacto },
-    noticias: withId(d.noticias),
-    productos: withId(d.productos),
-    descargas: withId(d.descargas),
-  };
+function readCounts() {
+  try { return JSON.parse(localStorage.getItem(COUNT_KEY)) || {}; } catch { return {}; }
 }
 
 /* ===== Carga de datos ===== */
@@ -168,29 +131,22 @@ async function loadData() {
     if (res.ok) fresh = await res.json();
   } catch { /* sin servidor o sin conexión */ }
   const ok = isValidData(fresh);
-  published = normalizeData(ok ? fresh : SEED);
-
-  // El borrador local gana solo si es más reciente que lo publicado.
-  const draft = readStore(DRAFT_KEY);
-  if (draft && isValidData(draft) && draft.updatedAt > published.updatedAt) data = normalizeData(draft);
-  else data = published;
+  data = normalizeData(ok ? fresh : SEED);
   return ok;
 }
 
-function saveDraft() {
-  data.updatedAt = new Date().toISOString();
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
-    return true;
-  } catch {
-    return false;
-  }
+/* ===== Render ===== */
+// Sin imagen propia, la tarjeta usa la miniatura de YouTube.
+function newsImage(n) {
+  const yt = youtubeId(n.video);
+  return safeUrl(n.imagen) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
 }
 
-/* ===== Render público ===== */
-function renderChips(el, options, current, onPick) {
-  el.innerHTML = options.map((o) => `<button type="button" class="chip${o === current ? ' active' : ''}" aria-pressed="${o === current}">${esc(o)}</button>`).join('');
-  [...el.children].forEach((btn, i) => btn.addEventListener('click', () => onPick(options[i])));
+function mediaHtml(n) {
+  const yt = youtubeId(n.video);
+  if (yt) return `<iframe class="video" src="https://www.youtube-nocookie.com/embed/${yt}" title="Video de la noticia" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  if (isVideoFile(n.video)) return `<video class="video" src="${esc(safeUrl(n.video))}" controls preload="metadata"></video>`;
+  return newsImage(n) ? `<img src="${esc(newsImage(n))}" alt="">` : '';
 }
 
 function renderLatest() {
@@ -212,12 +168,12 @@ function renderNews() {
     (ui.newsCat === 'Todas' || n.categoria === ui.newsCat) && norm(`${n.titulo} ${n.resumen} ${n.contenido}`).includes(q));
   $('#newsGrid').innerHTML = list.map((n) => `
     <article class="card">
-      ${safeUrl(n.imagen) ? `<img src="${esc(safeUrl(n.imagen))}" alt="" loading="lazy">` : ''}
+      ${newsImage(n) ? `<img src="${esc(newsImage(n))}" alt="" loading="lazy">` : ''}
       <div class="card-body">
         <div class="meta"><span class="tag">${esc(n.categoria)}</span><time>${esc(formatDate(n.fecha))}</time></div>
         <h3>${esc(n.titulo)}</h3>
         <p>${esc(n.resumen)}</p>
-        <button class="btn btn-ghost btn-sm" data-read="${esc(n.id)}">Leer artículo</button>
+        <button class="btn btn-ghost btn-sm" data-read="${esc(n.id)}">${n.video ? '▶ Ver video' : 'Leer artículo'}</button>
       </div>
     </article>`).join('') || '<p class="empty">No hay noticias que coincidan.</p>';
 }
@@ -235,7 +191,7 @@ function renderProducts() {
     </article>`).join('') || '<p class="empty">Aún no hay productos.</p>';
 }
 
-const downloadCount = (d) => (Number(d.descargas) || 0) + (Number((readStore(COUNT_KEY) || {})[d.id]) || 0);
+const downloadCount = (d) => (Number(d.descargas) || 0) + (Number(readCounts()[d.id]) || 0);
 
 function renderDownloads() {
   renderChips($('#dlFilters'), ['Todas', ...DL_CATS], ui.dlCat, (c) => { ui.dlCat = c; renderDownloads(); });
@@ -278,7 +234,7 @@ function openArticle(id) {
   const n = data.noticias.find((x) => x.id === id);
   if (!n) return;
   openModal(`
-    ${safeUrl(n.imagen) ? `<img src="${esc(safeUrl(n.imagen))}" alt="">` : ''}
+    ${mediaHtml(n)}
     <div class="meta"><span class="tag">${esc(n.categoria)}</span><time>${esc(formatDate(n.fecha))}</time></div>
     <h2>${esc(n.titulo)}</h2>
     <div class="body-text">${esc(n.contenido || n.resumen)}</div>`);
@@ -320,178 +276,6 @@ function initTwitch() {
   $('#chat').replaceChildren(frame(`https://www.twitch.tv/embed/${TWITCH_CHANNEL}/chat?parent=${parent}&darkpopout`, 'Chat de Twitch'));
 }
 
-/* ===== Administración ===== */
-const FIELDS = {
-  noticias: [
-    ['titulo', 'Título', 'text', true], ['categoria', 'Categoría', NEWS_CATS], ['fecha', 'Fecha', 'date', true],
-    ['resumen', 'Resumen', 'textarea', true], ['contenido', 'Artículo completo', 'textarea'], ['imagen', 'Imagen', 'image'],
-  ],
-  productos: [
-    ['nombre', 'Nombre', 'text', true], ['descripcion', 'Descripción breve', 'textarea', true], ['precio', 'Precio', 'text'],
-    ['estado', 'Estado', ['Disponible', 'Próximamente']], ['imagen', 'Foto', 'image'],
-  ],
-  descargas: [
-    ['nombre', 'Nombre', 'text', true], ['categoria', 'Categoría', DL_CATS], ['icono', 'Icono (emoji)', 'text'],
-    ['version', 'Versión', 'text'], ['tamano', 'Tamaño', 'text'], ['fecha', 'Fecha de actualización', 'date', true],
-    ['descripcion', 'Descripción breve', 'textarea', true], ['url', 'Enlace de descarga directa', 'text', true],
-  ],
-  contacto: [['whatsapp', 'WhatsApp (con código de país, ej. 507XXXXXXXX)', 'text'], ['email', 'Correo de contacto', 'email']],
-};
-const TAB_NAMES = { noticias: 'Noticias', productos: 'Productos', descargas: 'Descargas', contacto: 'Contacto' };
-
-const adminMessage = (text) => { $('#adminStatus').textContent = text; };
-
-function commit(message) {
-  const ok = saveDraft();
-  renderAll();
-  renderAdmin();
-  adminMessage(ok ? message : 'No hay espacio en el navegador. Usa imágenes por URL y exporta el JSON ahora para no perder los cambios.');
-}
-
-function fieldHtml([key, label, type, required], value) {
-  const req = required ? 'required' : '';
-  if (Array.isArray(type)) {
-    return `<label>${label}<select name="${key}">${type.map((o) => `<option${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
-  }
-  if (type === 'textarea') return `<label>${label}<textarea name="${key}" rows="${key === 'contenido' ? 6 : 3}" ${req}>${esc(value)}</textarea></label>`;
-  if (type === 'image') {
-    return `<label>${label}: URL externa<input name="${key}" value="${esc(String(value).startsWith('data:') ? '' : value)}" placeholder="https://…"></label>
-      <label>…o subir desde tu equipo<input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-      <img id="preview" alt="Vista previa" ${value ? `src="${esc(safeUrl(value))}"` : 'hidden'}>`;
-  }
-  return `<label>${label}<input type="${type}" name="${key}" value="${esc(value)}" ${req}></label>`;
-}
-
-function renderAdmin() {
-  renderChips($('#adminTabs'), Object.values(TAB_NAMES), TAB_NAMES[ui.tab], (name) => {
-    ui.tab = Object.keys(TAB_NAMES).find((k) => TAB_NAMES[k] === name);
-    ui.editing = null;
-    adminMessage('');
-    renderAdmin();
-  });
-  const isContact = ui.tab === 'contacto';
-  const list = isContact ? [] : data[ui.tab];
-  const item = isContact ? data.contacto : list.find((x) => x.id === ui.editing);
-  const today = new Date().toLocaleDateString('en-CA');
-  ui.image = item?.imagen || '';
-
-  $('#adminForm').innerHTML = FIELDS[ui.tab].map((f) => fieldHtml(f, item?.[f[0]] ?? (f[2] === 'date' ? today : ''))).join('') +
-    `<div class="actions"><button class="btn btn-primary btn-sm">${isContact || item ? 'Guardar cambios' : 'Agregar'}</button>
-     ${!isContact && item ? '<button type="button" class="btn btn-ghost btn-sm" id="cancelEdit">Cancelar</button>' : ''}</div>`;
-
-  $('#adminList').innerHTML = isContact ? '' : list.map((x) => `
-    <div class="row"><span>${esc(x.titulo || x.nombre)}</span><div>
-      <button type="button" class="btn btn-ghost btn-sm" data-edit="${esc(x.id)}">Editar</button>
-      <button type="button" class="btn btn-danger btn-sm" data-del="${esc(x.id)}">Eliminar</button>
-    </div></div>`).join('') || (isContact ? '' : '<p class="note">Sin elementos todavía.</p>');
-
-  $('#cancelEdit')?.addEventListener('click', () => { ui.editing = null; renderAdmin(); });
-  $('#imageFile')?.addEventListener('change', onImageFile);
-  $('#adminForm [name="imagen"]')?.addEventListener('input', (e) => showPreview(e.target.value.trim()));
-}
-
-function showPreview(src) {
-  ui.image = src;
-  const img = $('#preview');
-  img.hidden = !safeUrl(src);
-  if (!img.hidden) img.src = safeUrl(src);
-}
-
-// Reduce la imagen antes de convertirla a Base64 para no llenar localStorage ni data.json.
-async function onImageFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    $('#adminForm [name="imagen"]').value = '';
-    showPreview(canvas.toDataURL('image/webp', 0.82));
-    adminMessage('Imagen lista. Pulsa el botón de guardar.');
-  } catch {
-    adminMessage('No se pudo leer esa imagen. Prueba con PNG, JPG o WebP.');
-  }
-}
-
-function onAdminSubmit(event) {
-  event.preventDefault();
-  const values = {};
-  new FormData(event.target).forEach((v, k) => { values[k] = String(v).trim(); });
-
-  if (ui.tab === 'contacto') {
-    data.contacto = values;
-    commit('Contacto guardado.');
-    return;
-  }
-  if ('imagen' in values) values.imagen = ui.image;
-  if ('url' in values && !safeUrl(values.url)) {
-    adminMessage('El enlace debe empezar con https:// o ser una ruta del sitio (ej. assets/docs/archivo.pdf).');
-    return;
-  }
-  const list = data[ui.tab];
-  const index = list.findIndex((x) => x.id === ui.editing);
-  if (index >= 0) list[index] = { ...list[index], ...values };
-  else list.push({ id: uid(), ...values });
-  ui.editing = null;
-  commit('Guardado. Recuerda exportar el JSON para publicarlo.');
-}
-
-function onAdminListClick(event) {
-  const { edit, del } = event.target.dataset;
-  if (edit) {
-    ui.editing = edit;
-    renderAdmin();
-    $('#adminForm').scrollIntoView({ block: 'nearest' });
-  }
-  if (del && confirm('¿Eliminar este elemento?')) {
-    data[ui.tab] = data[ui.tab].filter((x) => x.id !== del);
-    ui.editing = null;
-    commit('Elemento eliminado.');
-  }
-}
-
-function exportJson() {
-  data.updatedAt = new Date().toISOString();
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  link.download = 'data.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  adminMessage('data.json exportado. Súbelo a tu repositorio reemplazando el anterior.');
-}
-
-async function importJson(event) {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    if (!isValidData(parsed)) throw new Error('formato');
-    data = normalizeData(parsed);
-    ui.editing = null;
-    commit('JSON importado.');
-  } catch {
-    adminMessage('Ese archivo no es un data.json válido de PC NET.');
-  }
-}
-
-function resetDraft() {
-  if (!confirm('¿Descartar los cambios guardados en este navegador y volver a lo publicado?')) return;
-  localStorage.removeItem(DRAFT_KEY);
-  location.reload();
-}
-
-function syncAdminRoute() {
-  const admin = $('#admin');
-  if (location.hash === '#admin' && !admin.open) {
-    renderAdmin();
-    admin.showModal();
-  }
-}
-
 /* ===== Eventos ===== */
 function initEvents() {
   const toggle = $('#navToggle');
@@ -513,7 +297,7 @@ function initEvents() {
   $('#dlList').addEventListener('click', (e) => {
     const id = e.target.closest('[data-dl]')?.dataset.dl;
     if (!id) return;
-    const counts = readStore(COUNT_KEY) || {};
+    const counts = readCounts();
     counts[id] = (Number(counts[id]) || 0) + 1;
     try { localStorage.setItem(COUNT_KEY, JSON.stringify(counts)); } catch { /* contador opcional */ }
     const item = data.descargas.find((d) => d.id === id);
@@ -532,18 +316,10 @@ function initEvents() {
     e.target.setAttribute('aria-pressed', !hidden);
   });
 
-  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => {
-    // El panel no se cierra al tocar fuera, para no perder un formulario a medias.
-    if (e.target.closest('[data-close]') || (e.target === d && d.id === 'modal')) d.close();
-  }));
-  $('#admin').addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
-  window.addEventListener('hashchange', syncAdminRoute);
-
-  $('#adminForm').addEventListener('submit', onAdminSubmit);
-  $('#adminList').addEventListener('click', onAdminListClick);
-  $('#exportBtn').addEventListener('click', exportJson);
-  $('#importInput').addEventListener('change', importJson);
-  $('#resetBtn').addEventListener('click', resetDraft);
+  const modal = $('#modal');
+  modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) modal.close(); });
+  // Al cerrar el artículo se vacía el contenido para que el video deje de sonar.
+  modal.addEventListener('close', () => { $('#modalBody').innerHTML = ''; });
 }
 
 (async function init() {
@@ -551,5 +327,4 @@ function initEvents() {
   initTwitch();
   await loadData();
   renderAll();
-  syncAdminRoute();
 })();

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PC NET · Administrador</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <main class="wrap admin-page">
+    <header class="admin-head">
+      <a href="index.html"><img src="assets/img/logo.png" alt="Volver al sitio" width="1200" height="981"></a>
+      <h1>Administrador</h1>
+    </header>
+
+    <form id="login" class="panel">
+      <p class="note">Solo puede entrar quien tenga una clave de GitHub con permiso sobre el repositorio de esta web.</p>
+      <label>Repositorio de GitHub (usuario/repositorio)<input id="repo" required placeholder="usuario/repositorio" autocomplete="off"></label>
+      <label>Rama<input id="branch" required value="main"></label>
+      <label>Clave de GitHub (token)<input id="token" type="password" required autocomplete="off"></label>
+      <div class="actions"><button class="btn btn-primary">Entrar</button></div>
+      <p class="status" id="loginStatus" role="status"></p>
+      <details>
+        <summary>¿Cómo obtengo la clave?</summary>
+        <ol>
+          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>.</li>
+          <li>En <b>Repository access</b> elige <b>Only select repositories</b> y solo el de esta web.</li>
+          <li>En <b>Permissions → Repository permissions → Contents</b> elige <b>Read and write</b>.</li>
+          <li>Genera la clave, cópiala y pégala aquí. Esta página no la guarda. No la compartas.</li>
+        </ol>
+      </details>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="panel publish">
+        <p id="pending" role="status"></p>
+        <div class="actions">
+          <button class="btn btn-primary" id="publishBtn">⬆ Publicar en la web</button>
+          <button class="btn btn-ghost" id="backupBtn">⬇ Descargar copia (data.json)</button>
+        </div>
+        <p class="status" id="adminStatus" role="status"></p>
+      </div>
+      <div class="chips" id="adminTabs"></div>
+      <div class="admin-grid">
+        <form id="adminForm" class="panel"></form>
+        <div id="adminList" class="admin-list"></div>
+      </div>
+    </div>
+  </main>
+  <footer><p>Derechos Reservados Mgtr. Elkis H. Mora Ch. 2027</p></footer>
+
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
