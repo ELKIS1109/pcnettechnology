@@ -1,0 +1,109 @@
+{
+  "updatedAt": "2026-12-30T00:00:00.000Z",
+  "contacto": { "whatsapp": "", "email": "" },
+  "noticias": [
+    {
+      "id": "n1",
+      "titulo": "SSD NVMe o SATA: cuál conviene para tu PC",
+      "categoria": "Hardware",
+      "fecha": "2026-12-28",
+      "imagen": "assets/img/ssd.svg",
+      "resumen": "Las diferencias que de verdad se notan en el uso diario y qué revisar antes de comprar.",
+      "contenido": "Pasar de un disco duro mecánico a cualquier SSD es la mejora más notable que puede recibir un equipo antiguo.\n\nUn SSD SATA llega a unos 550 MB/s. Un NVMe usa líneas PCIe y es varias veces más rápido en archivos grandes, aunque al abrir programas o navegar la diferencia se nota mucho menos.\n\nAntes de comprar, revisa en el manual de tu placa si tiene ranura M.2 y si admite NVMe: algunas ranuras M.2 solo aceptan SATA."
+    },
+    {
+      "id": "n2",
+      "titulo": "Windows 10 ya no tiene soporte estándar: qué opciones tienes",
+      "categoria": "Software",
+      "fecha": "2026-12-20",
+      "imagen": "assets/img/windows.svg",
+      "resumen": "El soporte terminó el 14 de octubre de 2025. Revisa tus alternativas para seguir protegido.",
+      "contenido": "Microsoft finalizó el soporte estándar de Windows 10 el 14 de octubre de 2025.\n\nSi tu equipo es compatible, la opción recomendada es actualizar a Windows 11. Si no lo es, consulta las condiciones vigentes del programa de actualizaciones de seguridad extendidas (ESU) en el sitio de Microsoft, o valora una distribución Linux.\n\nHaz siempre una copia de seguridad antes de cambiar de sistema."
+    },
+    {
+      "id": "n3",
+      "titulo": "5 ajustes para ganar fluidez en tus juegos",
+      "categoria": "Gaming",
+      "fecha": "2026-12-12",
+      "imagen": "assets/img/gaming.svg",
+      "resumen": "Controladores, plan de energía, programas en segundo plano y más, sin gastar un centavo.",
+      "contenido": "1. Actualiza el controlador de tu tarjeta gráfica.\n2. Activa el Modo de juego de Windows.\n3. Cierra los programas que consumen recursos en segundo plano.\n4. Configura el monitor a su frecuencia de actualización máxima.\n5. Baja primero las sombras y los reflejos: suelen ser los ajustes más pesados."
+    }
+  ],
+  "productos": [
+    {
+      "id": "p1",
+      "nombre": "Mantenimiento preventivo de PC",
+      "descripcion": "Limpieza interna, cambio de pasta térmica y revisión general del equipo.",
+      "precio": "US$ 25.00",
+      "estado": "Disponible",
+      "imagen": "assets/img/kit.svg"
+    },
+    {
+      "id": "p2",
+      "nombre": "PC de escritorio a medida",
+      "descripcion": "Armado según tu presupuesto para estudio, oficina o gaming.",
+      "precio": "Desde US$ 450.00",
+      "estado": "Disponible",
+      "imagen": "assets/img/pc.svg"
+    },
+    {
+      "id": "p3",
+      "nombre": "USB de instalación y rescate",
+      "descripcion": "Memoria preparada para instalar el sistema y diagnosticar fallos.",
+      "precio": "Por definir",
+      "estado": "Próximamente",
+      "imagen": "assets/img/usb.svg"
+    }
+  ],
+  "descargas": [
+    {
+      "id": "d1",
+      "nombre": "Guía de mantenimiento preventivo",
+      "categoria": "Guías/PDF",
+      "icono": "📘",
+      "version": "1.0",
+      "tamano": "1.3 KB",
+      "fecha": "2026-12-30",
+      "descripcion": "Lista de 8 pasos para mantener tu computadora en buen estado.",
+      "url": "assets/docs/guia-mantenimiento-pc.pdf",
+      "descargas": 0
+    },
+    {
+      "id": "d2",
+      "nombre": "7-Zip (64 bits)",
+      "categoria": "Utilidades",
+      "icono": "🗜️",
+      "version": "25.01",
+      "tamano": "1.6 MB",
+      "fecha": "2025-08-03",
+      "descripcion": "Compresor y descompresor de archivos, gratuito y de código abierto.",
+      "url": "https://www.7-zip.org/a/7z2501-x64.exe",
+      "descargas": 0
+    },
+    {
+      "id": "d3",
+      "nombre": "Intel Driver & Support Assistant",
+      "categoria": "Drivers",
+      "icono": "🔧",
+      "version": "Última oficial",
+      "tamano": "Según equipo",
+      "fecha": "2026-12-30",
+      "descripcion": "Detecta y actualiza controladores de hardware Intel desde la página oficial.",
+      "url": "https://www.intel.com/content/www/us/en/support/detect.html",
+      "descargas": 0
+    },
+    {
+      "id": "d4",
+      "nombre": "VLC Media Player",
+      "categoria": "Software recomendado",
+      "icono": "🎬",
+      "version": "3.0.23",
+      "tamano": "≈ 45 MB",
+      "fecha": "2026-12-30",
+      "descripcion": "Reproductor multimedia libre que abre casi cualquier formato.",
+      "url": "https://www.videolan.org/vlc/",
+      "descargas": 0
+    }
+  ]
+}
